@@ -1,0 +1,38 @@
+name: tests
+
+# Offline checks only: no secrets, no network sources, no deploy, no schedule.
+# Some tests bind loopback HTTP servers, which is fine on GitHub-hosted runners.
+#
+# Coverage gap: pyproject.toml sets [tool.coverage.report] fail_under = 90, but the
+# suite currently measures about 68%. Plain pytest is run here (no --cov), so that
+# gate is not enforced in CI. fail_under is intentionally NOT lowered; close the gap
+# with tests and then add --cov to the pytest step.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # astral-sh/setup-uv@v10.4.0
+        with:
+          # uv installs the interpreter pinned in .python-version.
+          python-version-file: .python-version
+      - name: Install from lockfile
+        run: uv sync --frozen
+      - name: Ruff
+        run: uv run --frozen ruff check
+      - name: Basedpyright
+        run: uv run --frozen basedpyright
+      - name: Pytest
+        run: uv run --frozen pytest -q

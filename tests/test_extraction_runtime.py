@@ -51,7 +51,13 @@ def test_actual_installed_runtime_identity_includes_native_shared_libraries() ->
     identity = runtime_identity(wrapper.parent.parent, "1.28.2")
     # Then wrapper identity alone cannot stand in for the actual native extension/shared bytes.
     assert "pymupdf/_mupdf.so" in identity.files
-    assert "pymupdf/libmupdf.dylib" in identity.files
+    shared = [
+        name
+        for name in identity.files
+        if name.startswith("pymupdf/libmupdf")
+        and (name.endswith(".dylib") or ".so" in name.rsplit("/", 1)[-1])
+    ]
+    assert shared, "the shared MuPDF library (.dylib on macOS, .so on Linux) must be hashed"
     assert identity.byte_count > 40_000_000
 
 
