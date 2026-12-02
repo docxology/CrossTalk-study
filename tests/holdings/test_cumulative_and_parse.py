@@ -159,9 +159,9 @@ def test_issue_headings_become_assertions_with_theme_and_link_ids() -> None:
 def test_stsc_year_blocks_yield_link_assertions() -> None:
     rows = lines(
         "1", "9", "9", "5",
-        "、10†January】 、11†Not a month】",
+        "\u3010" "10\u2020January\u3011 \u3010" "11\u2020Not a month\u3011",
         "1", "9", "9", "6",
-        "、12†June】",
+        "\u3010" "12\u2020June\u3011",
     )
     found = extract_assertions(observation("stsc-back-issues"), rows)
     assert [(row.period.year, row.period.months) for row in found] == [(1995, (1,)), (1996, (6,))]
