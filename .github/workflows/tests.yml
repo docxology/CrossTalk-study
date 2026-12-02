@@ -3,10 +3,8 @@ name: tests
 # Offline checks only: no secrets, no network sources, no deploy, no schedule.
 # Some tests bind loopback HTTP servers, which is fine on GitHub-hosted runners.
 #
-# Coverage gap: pyproject.toml sets [tool.coverage.report] fail_under = 90, but the
-# suite currently measures about 68%. Plain pytest is run here (no --cov), so that
-# gate is not enforced in CI. fail_under is intentionally NOT lowered; close the gap
-# with tests and then add --cov to the pytest step.
+# Coverage: pyproject.toml sets [tool.coverage.report] fail_under = 90; pytest-cov applies it,
+# so the pytest step below fails when measured coverage falls under that floor.
 on:
   push:
   pull_request:
@@ -35,4 +33,4 @@ jobs:
       - name: Basedpyright
         run: uv run --frozen basedpyright
       - name: Pytest
-        run: uv run --frozen pytest -q
+        run: uv run --frozen pytest -q --cov
