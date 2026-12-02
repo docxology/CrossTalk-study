@@ -13,7 +13,7 @@ from typing import Final
 
 from crosstalk.template_io import sha256
 from crosstalk.template_manifest import HEADER
-from crosstalk.template_projection import IMPLEMENTATION_FILES
+from crosstalk.template_projection import IMPLEMENTATION_FILES, MANUSCRIPT_DIR
 from crosstalk.template_records import ManifestSelection, ProjectionRequest
 
 PROPOSAL: Final = Path(__file__).absolute().parents[1]
@@ -55,8 +55,8 @@ def project(root: Path) -> Fixture:
         _ = shutil.copyfile(PROPOSAL / relative, path)
     # Software fixtures declare exactly their supplied variables; live scientific
     # manuscript edits must not silently enlarge this synthetic source frame.
-    manuscript = root / "manuscript"
-    manuscript.mkdir()
+    manuscript = root / MANUSCRIPT_DIR
+    manuscript.mkdir(parents=True)
     documents = {
         "config.yaml": 'paper:\n  title: "Software fixture"\n  date: "{{SNAPSHOT_DATE}}"\n'
         + '  cover:\n    image: "{{GA01_PATH}}"\n    alt: "{{GA01_ALT}}"\n',
@@ -68,7 +68,7 @@ def project(root: Path) -> Fixture:
     }
     for name, content in documents.items():
         _ = (manuscript / name).write_text(content)
-    _ = (root / "manuscript/01_fixture.md").write_text("# Fixture\n\n{{CATALOG_ITEMS}} units.\n")
+    _ = (manuscript / "01_fixture.md").write_text("# Fixture\n\n{{CATALOG_ITEMS}} units.\n")
     rows: list[tuple[str, ...]] = [HEADER]
     variables = (
         ("integer", "CATALOG_ITEMS", "2"),
