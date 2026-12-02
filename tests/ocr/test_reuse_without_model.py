@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
 
 import pytest
 
@@ -20,9 +19,6 @@ from crosstalk.ocr_selection import select_tasks
 from crosstalk.ocr_source import engine_binding, page_key, prepare_pages
 
 from .conftest import Fixture, bound, prior_fixture, save_spec
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 @pytest.fixture(scope="session")
@@ -90,7 +86,7 @@ def test_runtime_and_spec_identity_are_checked(fixture: Fixture) -> None:
 def test_failed_prior_run_is_refused(fixture: Fixture) -> None:
     failed = with_prior(fixture, failed=True)
     engine = engine_binding(failed.source, failed.inputs, failed.spec)
-    with pytest.raises(ValueError, match="validation|Input should be"):
+    with pytest.raises(ValueError, match=r"validation|Input should be"):
         _ = verify_prior(failed.inputs, failed.spec.prior[0], engine)
 
 
@@ -110,7 +106,7 @@ def test_prior_engine_mismatch_is_refused(fixture: Fixture) -> None:
     reusable = with_prior(fixture)
     engine = engine_binding(reusable.source, reusable.inputs, reusable.spec)
     changed = engine.model_copy(update={"mupdf_version": "different"})
-    with pytest.raises(OcrError, match="runtime|incompatible|disagree"):
+    with pytest.raises(OcrError, match=r"runtime|incompatible|disagree"):
         _ = verify_prior(reusable.inputs, reusable.spec.prior[0], changed)
     other_runtime = engine.model_copy(update={"runtime_sha256": "1" * 64})
     with pytest.raises(OcrError, match="runtime/source identity"):
@@ -125,11 +121,15 @@ def test_tampered_envelope_seal_is_refused(fixture: Fixture) -> None:
     envelope = json.loads(path.read_text())
     envelope["payload"]["pid"] = 999
     path.write_text(json.dumps(envelope))
-    refreshed = prior.model_copy(update={"compute_exit": bound(reusable.inputs, prior.compute_exit.path)})
+    refreshed = prior.model_copy(
+        update={"compute_exit": bound(reusable.inputs, prior.compute_exit.path)}
+    )
     with pytest.raises(OcrError, match="seal"):
         _ = verify_prior(reusable.inputs, refreshed, engine)
     path.write_text(json.dumps({"payload": {}, "sha256": "0" * 64, "extra": 1}))
-    refreshed = prior.model_copy(update={"compute_exit": bound(reusable.inputs, prior.compute_exit.path)})
+    refreshed = prior.model_copy(
+        update={"compute_exit": bound(reusable.inputs, prior.compute_exit.path)}
+    )
     with pytest.raises(OcrError, match="unexpected fields"):
         _ = verify_prior(reusable.inputs, refreshed, engine)
 

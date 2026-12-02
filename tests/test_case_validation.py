@@ -24,8 +24,7 @@ def page_evidence(root: Path, issue_id: str, index: int, key: str) -> dict[str, 
     raw = artifact.read_bytes()
     page = PageRecord.model_validate_json(raw.splitlines()[index])
     manifest = [
-        json.loads(line)
-        for line in (root / "data/manifest/issues.jsonl").read_text().splitlines()
+        json.loads(line) for line in (root / "data/manifest/issues.jsonl").read_text().splitlines()
     ]
     issue = next(row for row in manifest if row["issue_id"] == issue_id)
     return {
@@ -84,7 +83,10 @@ def test_ledger_is_admitted_against_current_sources(corpus: tuple[Path, str]) ->
     root, issue_id = corpus
     ledger = write_ledger(
         root,
-        [page_evidence(root, issue_id, 0, "page-zero"), page_evidence(root, issue_id, 2, "page-two")],
+        [
+            page_evidence(root, issue_id, 0, "page-zero"),
+            page_evidence(root, issue_id, 2, "page-two"),
+        ],
     )
     result = validate_case_ledger(root, ledger)
     assert isinstance(result, ValidatedCases)
@@ -135,7 +137,9 @@ def test_unknown_issue_and_duplicate_keys_are_refused(corpus: tuple[Path, str]) 
     root, issue_id = corpus
     evidence = page_evidence(root, issue_id, 1, "page-one")
     stranger = {**evidence, "issue_id": "ct-00000000-0000-0000-0000-0000000000ff"}
-    stranger["source_url"] = "https://calhoun.nps.edu/entities/publication/00000000-0000-0000-0000-0000000000ff"
+    stranger["source_url"] = (
+        "https://calhoun.nps.edu/entities/publication/00000000-0000-0000-0000-0000000000ff"
+    )
     with pytest.raises(CaseError, match="differs from current manifest"):
         _ = validate_case_ledger(root, write_ledger(root, [stranger]))
     duplicate = b'{"schema_version": 1, "schema_version": 1}'

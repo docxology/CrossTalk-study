@@ -65,7 +65,7 @@ def test_import_refuses_input_aliasing_an_output(tmp_path: Path) -> None:
     _ = import_publisher_catalog(write_snapshot(tmp_path), tmp_path)
     alias = tmp_path / "alias.json"
     os.link(tmp_path / "data/manifest/publisher-catalog.jsonl", alias)
-    with pytest.raises(Exception, match="alias|json|Invalid|independent"):
+    with pytest.raises(Exception, match=r"alias|json|Invalid|independent"):
         _ = import_publisher_catalog(alias, tmp_path)
 
 
@@ -95,7 +95,7 @@ def test_dataset_marker_and_path_custody(tmp_path: Path) -> None:
     with pytest.raises(AcquisitionError, match="symlink"):
         _ = publisher_path(root, "link")
     _ = (root / "publisher-dataset.json").write_text("{}", encoding="utf-8")
-    with pytest.raises(Exception, match="marker|valid|conflicting"):
+    with pytest.raises(Exception, match=r"marker|valid|conflicting"):
         _ = publisher_dataset(tmp_path)
 
 
@@ -123,14 +123,18 @@ def test_records_publish_only_when_changed(tmp_path: Path) -> None:
     inventory = prepared(tmp_path)
     target = inventory.root / "data/manifest/publisher-inventory.jsonl"
     stamp = target.stat().st_mtime_ns
-    publish_publisher_records(inventory.root, "data/manifest/publisher-inventory.jsonl", (inventory.proof,))
+    publish_publisher_records(
+        inventory.root, "data/manifest/publisher-inventory.jsonl", (inventory.proof,)
+    )
     assert target.stat().st_mtime_ns == stamp
 
 
 def test_inventory_separates_public_and_contact_cards(tmp_path: Path) -> None:
     inventory = prepared(
         tmp_path,
-        extra=[{"card_key": "issue-two", "title": "Two", "access": "public-pdf", "pdf_url": PDF_TWO}],
+        extra=[
+            {"card_key": "issue-two", "title": "Two", "access": "public-pdf", "pdf_url": PDF_TWO}
+        ],
     )
     assert [row.issue_id for row in inventory.sources] == ["ct-afsc-issue-one", "ct-afsc-issue-two"]
     assert (inventory.proof.cards, inventory.proof.public_pdf_candidates) == (3, 2)
@@ -143,6 +147,8 @@ def test_inventory_separates_public_and_contact_cards(tmp_path: Path) -> None:
 def test_inventory_detects_edited_sources(tmp_path: Path) -> None:
     inventory = prepared(tmp_path)
     sources = inventory.root / "data/manifest/publisher-sources.jsonl"
-    _ = sources.write_text(sources.read_text(encoding="utf-8").replace("Issue One", "Changed"), encoding="utf-8")
+    _ = sources.write_text(
+        sources.read_text(encoding="utf-8").replace("Issue One", "Changed"), encoding="utf-8"
+    )
     with pytest.raises(AcquisitionError, match="disagrees"):
         _ = read_publisher_inventory(inventory.root)

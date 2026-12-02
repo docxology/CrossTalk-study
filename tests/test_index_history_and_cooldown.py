@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -52,7 +53,12 @@ def receipt(status: str, sha: str | None = None, error: str | None = None) -> Do
 
 
 def ledger(root: Path) -> AcquisitionLedger:
-    return AcquisitionLedger(root, "a" * 64, uuid4().hex, read_events(root) if (root / "output/data/acquisition-ledger").exists() else ())
+    return AcquisitionLedger(
+        root,
+        "a" * 64,
+        uuid4().hex,
+        read_events(root) if (root / "output/data/acquisition-ledger").exists() else (),
+    )
 
 
 def test_unfinished_and_finished_attempts_are_distinct_history(tmp_path: Path) -> None:
@@ -178,17 +184,19 @@ def test_future_observation_and_exhausted_budget_make_pacing_unavailable(tmp_pat
         _ = (directory / f"{future.request_id}-finished.json").write_text(
             future.model_dump_json(), encoding="utf-8"
         )
-    import time
-
-    with pytest.raises(ArchivalError, match="future archival host observation"), cooldown.request_window(
-        url, 10.0, time.monotonic() + 300
+    with (
+        pytest.raises(ArchivalError, match="future archival host observation"),
+        cooldown.request_window(url, 10.0, time.monotonic() + 300),
     ):
         pass
-    (tmp_path / "output/data/archival/http-requests" / f"{future.request_id}-finished.json").unlink()
+    (
+        tmp_path / "output/data/archival/http-requests" / f"{future.request_id}-finished.json"
+    ).unlink()
     recent = observation("finished", datetime.now(UTC), delay=60.0)
     path = tmp_path / "output/data/archival/http-requests" / f"{recent.request_id}-finished.json"
     _ = path.write_text(recent.model_dump_json(), encoding="utf-8")
-    with pytest.raises(ArchivalError, match="exceeds remaining request budget"), cooldown.request_window(
-        url, 10.0, time.monotonic() + 20
+    with (
+        pytest.raises(ArchivalError, match="exceeds remaining request budget"),
+        cooldown.request_window(url, 10.0, time.monotonic() + 20),
     ):
         pass

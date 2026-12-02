@@ -44,9 +44,13 @@ def run_once(
     return reader, f"{receipt.status}:{receipt.error}"
 
 
-def test_download_publishes_pdf_and_policy_evidence(archive: LoopbackArchive, tmp_path: Path) -> None:
+def test_download_publishes_pdf_and_policy_evidence(
+    archive: LoopbackArchive, tmp_path: Path
+) -> None:
     inventory = prepared(tmp_path)
-    archive.routes["/robots.txt"] = Route(200, b"User-agent: *\nDisallow: /nothing\nCrawl-delay: 0\n")
+    archive.routes["/robots.txt"] = Route(
+        200, b"User-agent: *\nDisallow: /nothing\nCrawl-delay: 0\n"
+    )
     archive.routes[PDF_PATH] = Route(200, text_pdf())
     with publisher_client(archive) as client:
         reader, outcome = run_once(inventory, client)
@@ -137,7 +141,10 @@ def test_reader_construction_bounds(archive: LoopbackArchive, tmp_path: Path) ->
                 _ = PublisherArchiveReader(
                     client, delay, time.monotonic() + deadline, inventory, "r"
                 )
-    with httpx2.Client(follow_redirects=True) as following, pytest.raises(AcquisitionError, match="refuse redirects"):
+    with (
+        httpx2.Client(follow_redirects=True) as following,
+        pytest.raises(AcquisitionError, match="refuse redirects"),
+    ):
         _ = PublisherArchiveReader(following, 10.0, time.monotonic() + 100, inventory, "r")
 
 
@@ -163,9 +170,7 @@ def test_budget_refusal_is_environmental(archive: LoopbackArchive, tmp_path: Pat
     inventory = prepared(tmp_path)
     run_id = uuid4().hex
     with publisher_client(archive) as client:
-        reader = PublisherArchiveReader(
-            client, 10.0, time.monotonic() + 65.0, inventory, run_id
-        )
+        reader = PublisherArchiveReader(client, 10.0, time.monotonic() + 65.0, inventory, run_id)
         reader.delay = 500.0
         ledger = AcquisitionLedger(inventory.root, inventory.proof.sources_sha256, run_id, ())
         receipts = process_work((PendingIssue(inventory.sources[0], None),), reader, ledger)

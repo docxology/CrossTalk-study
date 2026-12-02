@@ -43,9 +43,7 @@ def project(root: Path, extra: dict[str, object] | None = None) -> dict[str, byt
         "sha256": sha(files[SVG]),
         "caption": "Generated software fixture plate.",
     }
-    bindings = [
-        {"path": name, "sha256": sha(raw)} for name, raw in files.items() if name != SVG
-    ]
+    bindings = [{"path": name, "sha256": sha(raw)} for name, raw in files.items() if name != SVG]
     manifest = {"schema_version": 1, "figures": [figure], "source_bindings": bindings}
     manifest.update(extra or {})
     _ = (root / MANIFEST).parent.mkdir(parents=True, exist_ok=True)

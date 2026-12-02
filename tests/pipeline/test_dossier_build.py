@@ -38,7 +38,12 @@ def write_manuscript(root: Path, *, ledger: bool, body: str | None = None) -> No
             }
         ],
         "methods": [
-            {"name": name, "implemented": "Implemented text.", "planned": "Planned.", "validation": "None."}
+            {
+                "name": name,
+                "implemented": "Implemented text.",
+                "planned": "Planned.",
+                "validation": "None.",
+            }
             for name in ("Text", "Images", "Layout")
         ],
     }

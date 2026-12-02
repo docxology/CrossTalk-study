@@ -77,9 +77,12 @@ def test_cumulative_capture_keeps_every_listed_entry_unreviewed() -> None:
     assert special.period.kind == "special"
     assert "source-special-label-no-month" in special.normalization_notes
     assert sum(len(row.supporting_entry_ids) for row in index.period_supports) == 194
-    assert index.history_text_sha256 == hashlib.sha256(
-        "\n".join(f"Generated history sentence {n}" for n in range(4)).encode()
-    ).hexdigest()
+    assert (
+        index.history_text_sha256
+        == hashlib.sha256(
+            "\n".join(f"Generated history sentence {n}" for n in range(4)).encode()
+        ).hexdigest()
+    )
 
 
 def test_cumulative_capture_read_is_bounded_and_digest_bound(tmp_path: Path) -> None:
@@ -158,10 +161,16 @@ def test_issue_headings_become_assertions_with_theme_and_link_ids() -> None:
 
 def test_stsc_year_blocks_yield_link_assertions() -> None:
     rows = lines(
-        "1", "9", "9", "5",
-        "\u3010" "10\u2020January\u3011 \u3010" "11\u2020Not a month\u3011",
-        "1", "9", "9", "6",
-        "\u3010" "12\u2020June\u3011",
+        "1",
+        "9",
+        "9",
+        "5",
+        "\u301010\u2020January\u3011 \u301011\u2020Not a month\u3011",
+        "1",
+        "9",
+        "9",
+        "6",
+        "\u301012\u2020June\u3011",
     )
     found = extract_assertions(observation("stsc-back-issues"), rows)
     assert [(row.period.year, row.period.months) for row in found] == [(1995, (1,)), (1996, (6,))]
@@ -178,7 +187,9 @@ def test_article_rows_retain_wrapped_cells_categories_and_pages() -> None:
         "News",
         "【3†Third】 | Author Three | June",
     )
-    entries = extract_article_entries(observation("article-index", "http://example.org/1995/"), rows)
+    entries = extract_article_entries(
+        observation("article-index", "http://example.org/1995/"), rows
+    )
     assert [entry.title for entry in entries] == ["First title", "Wrapped title", "Third"]
     assert entries[0].printed_page == "12"
     assert entries[0].category == "Features"

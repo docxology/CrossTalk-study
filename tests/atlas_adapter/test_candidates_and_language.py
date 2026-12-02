@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from PIL import Image
@@ -22,12 +23,18 @@ from crosstalk.study_atlas_adapter_language import (
     TextPageObservation,
     language_frame,
 )
-from crosstalk.study_atlas_adapter_projection import local_pair_targets
-from crosstalk.study_atlas_adapter_records import AtlasInputFrame
+from crosstalk.study_atlas_adapter_projection import (
+    ExternalFile,
+    ProjectionMeasurement,
+    local_pair_targets,
+)
 from crosstalk.study_language import implementation_digest
 from crosstalk.study_language_records import SourceTextUnit, StudyError
 
 from .fixtures import binding, source_frame
+
+if TYPE_CHECKING:
+    from crosstalk.study_atlas_adapter_records import AtlasInputFrame
 
 
 def decision(frame: AtlasInputFrame, index: int, candidates: tuple[int, ...]) -> CoverDecision:
@@ -60,9 +67,7 @@ def selection() -> CandidateSelection:
 
 def test_candidate_plan_keeps_empty_unavailable_and_candidate_slots() -> None:
     frame, _ = source_frame()
-    plan = candidate_plan(
-        frame, (decision(frame, 0, (0, 2)), decision(frame, 1, ())), selection()
-    )
+    plan = candidate_plan(frame, (decision(frame, 0, (0, 2)), decision(frame, 1, ())), selection())
     assert [tile.selection_status for tile in plan.tiles] == [
         "CANDIDATE",
         "UNAVAILABLE",
@@ -127,11 +132,6 @@ def test_sheets_render_original_pixels_with_a_hashed_manifest() -> None:
 
 
 def test_projection_pairs_target_content_addressed_local_paths() -> None:
-    from crosstalk.study_atlas_adapter_projection import (
-        ExternalFile,
-        ProjectionMeasurement,
-    )
-
     row = ProjectionMeasurement(
         pdf_sha256="a" * 64,
         page_index=0,
@@ -146,7 +146,9 @@ def test_projection_pairs_target_content_addressed_local_paths() -> None:
     assert thumbnail.path.endswith("d" * 64 + ".png")
 
 
-def observations(frame: AtlasInputFrame, text: str, layer: str = "native") -> tuple[TextPageObservation, ...]:
+def observations(
+    frame: AtlasInputFrame, text: str, layer: str = "native"
+) -> tuple[TextPageObservation, ...]:
     rows: list[TextPageObservation] = []
     for slot in frame.pages:
         evidence = binding(f"layer-{slot.issue_id}.json")
@@ -185,7 +187,9 @@ def observations(frame: AtlasInputFrame, text: str, layer: str = "native") -> tu
     return tuple(rows)
 
 
-def language(frame: AtlasInputFrame, pages: tuple[TextPageObservation, ...], **changes: object) -> LanguageSelection:
+def language(
+    frame: AtlasInputFrame, pages: tuple[TextPageObservation, ...], **changes: object
+) -> LanguageSelection:
     base = {
         "layer": "native",
         "view_name": "whole-page",

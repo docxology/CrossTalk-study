@@ -17,7 +17,6 @@ from crosstalk.appearance_records import AppearanceError
 from crosstalk.ocr_records import BoundFile
 
 from .batch_fixtures import (
-    BatchFixture,
     batch_fixture,
     bound,
     first_page,
@@ -68,10 +67,13 @@ def test_prior_manager_evidence_must_be_sealed_and_successful(tmp_path: Path) ->
     failed = manager_payload(fixture, prior.record.compute_exit)
     failed.update({"returncode": 1, "state": "failed"})
     bad_exit = replace_payload(fixture, prior, "compute_exit", failed)
-    with pytest.raises(ValueError, match="validation|Input should be"):
+    with pytest.raises(ValueError, match=r"validation|Input should be"):
         _ = verify_appearance_prior(fixture.inputs, bad_exit, engine)
     unsealed = replace_payload(
-        fixture, prior, "compute_exit", manager_payload(fixture, prior.record.compute_exit),
+        fixture,
+        prior,
+        "compute_exit",
+        manager_payload(fixture, prior.record.compute_exit),
         valid_seal=False,
     )
     with pytest.raises(Exception, match="seal"):
@@ -91,7 +93,7 @@ def test_prior_runtime_and_binding_disagreements_are_refused(tmp_path: Path) -> 
     bindings["runtime"] = "1" * 64
     use["bindings"] = bindings
     changed = replace_payload(fixture, prior, "run_use", use)
-    with pytest.raises(AppearanceError, match="disagree|differs"):
+    with pytest.raises(AppearanceError, match=r"disagree|differs"):
         _ = verify_appearance_prior(fixture.inputs, changed, engine)
     other_run = manager_payload(fixture, prior.record.run_use)
     other_run["run_id"] = "b" * 32
@@ -129,15 +131,21 @@ def test_batch_selection_rules(tmp_path: Path) -> None:
     save_spec(fixture, duplicate)
     with pytest.raises(AppearanceError, match="duplicate"):
         _ = run_batch(fixture.source, fixture.inputs, fixture.outputs, "f" * 64)
-    bounded = fixture.spec.model_copy(update={"maximum_batch_pages": 1, "tasks": (
-        task,
-        task.model_copy(update={"page_index": 1}),
-    )})
+    bounded = fixture.spec.model_copy(
+        update={
+            "maximum_batch_pages": 1,
+            "tasks": (
+                task,
+                task.model_copy(update={"page_index": 1}),
+            ),
+        }
+    )
     save_spec(fixture, bounded)
     with pytest.raises(AppearanceError, match="exceeds"):
         _ = run_batch(fixture.source, fixture.inputs, fixture.outputs, "f" * 64)
     outside = AppearanceTask(
-        issue_id="toy", source_kind="synthetic-fixture",
+        issue_id="toy",
+        source_kind="synthetic-fixture",
         pdf=BoundFile(path="other/toy.pdf", sha256=task.pdf.sha256, size=task.pdf.size),
         page_index=0,
     )
@@ -170,13 +178,15 @@ def test_policy_refusal_carries_its_audit(tmp_path: Path) -> None:
 
 def test_outcome_consistency_rules() -> None:
     task = AppearanceTask(
-        issue_id="x", source_kind="journal-page",
-        pdf=BoundFile(path="pdf/x.pdf", sha256="a" * 64, size=1), page_index=0,
+        issue_id="x",
+        source_kind="journal-page",
+        pdf=BoundFile(path="pdf/x.pdf", sha256="a" * 64, size=1),
+        page_index=0,
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="complete output"):
         _ = AppearanceOutcome(task=task, status="appearance-produced")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="retain a reason"):
         _ = AppearanceOutcome(task=task, status="render-error")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="attributed metadata audit"):
         _ = AppearanceOutcome(task=task, status="policy-refused", reason="r")
     assert AppearanceOutcome(task=task, status="render-error", reason="r").reason == "r"
