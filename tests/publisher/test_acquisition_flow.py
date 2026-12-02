@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -157,3 +158,45 @@ def test_acquire_refuses_changed_inventory_and_redirecting_client(
             _ = acquire_publisher_with_client(inventory, client, (1, 10.0, 100.0, 1))
     with pytest.raises(AcquisitionError):
         _ = download_publisher(tmp_path, 1, 1.0)
+
+
+def refusals(root: Path, inventory_root: Path) -> list[str]:
+    """Run the local observation pass and return the retained refusal reasons."""
+    from crosstalk.publisher_download import _observations
+    from crosstalk.publisher_inventory import read_publisher_inventory
+
+    inventory = read_publisher_inventory(inventory_root)
+    ledger = AcquisitionLedger(inventory.root, inventory.proof.sources_sha256, uuid4().hex, ())
+    observed, pending, capped = _observations(inventory, ledger, 3)
+    assert root.exists()
+    assert not observed
+    assert not capped
+    return [row.refusal or "" for row in pending]
+
+
+def test_unpinned_local_payload_is_preserved_and_refused(tmp_path: Path) -> None:
+    inventory = prepared(tmp_path)
+    target = inventory.root / "data/raw/pdf/ct-afsc-issue-one.pdf"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _ = target.write_bytes(text_pdf("Unattributed local bytes."))
+    reasons = refusals(tmp_path, inventory.root)
+    assert any("digest evidence" in reason for reason in reasons)
+    assert target.read_bytes().startswith(b"%PDF-")
+
+
+def test_directory_hardlink_and_symlink_payloads_are_refused(tmp_path: Path) -> None:
+    inventory = prepared(tmp_path)
+    pdfs = inventory.root / "data/raw/pdf"
+    pdfs.mkdir(parents=True, exist_ok=True)
+    target = pdfs / "ct-afsc-issue-one.pdf"
+    target.mkdir()
+    assert any("regular file" in reason for reason in refusals(tmp_path, inventory.root))
+    target.rmdir()
+    original = tmp_path / "original.pdf"
+    _ = original.write_bytes(text_pdf("Aliased bytes."))
+    os.link(original, target)
+    assert any("hardlink alias" in reason for reason in refusals(tmp_path, inventory.root))
+    target.unlink()
+    target.symlink_to(original)
+    assert any("symlink" in reason for reason in refusals(tmp_path, inventory.root))
+    assert original.exists()
