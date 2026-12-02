@@ -249,3 +249,42 @@ def test_supported_bitstream_routes_normalize() -> None:
         expected,
     ):
         assert content_url(href) == expected
+
+
+def test_retained_handle_requires_a_resolved_event_and_exact_cite_as(
+    archive: LoopbackArchive, tmp_path: Path
+) -> None:
+    from crosstalk.native_layers.handle_source import retained_handle
+
+    _ = catalog_at(tmp_path, 3)
+    archive.routes["/robots.txt"] = Route(404, b"")
+    archive.routes[LINKSET.format(item=item(1))] = Route(
+        200, linkset(1, published(1)), (("Content-Type", "application/json"),)
+    )
+    landing = f"https://calhoun.nps.edu/entities/publication/{item(2)}"
+    two_handles = {
+        "linkset": [
+            {
+                "anchor": landing,
+                "item": [{"href": published(2), "type": "application/pdf"}],
+                "cite-as": [
+                    {"href": "https://hdl.handle.net/10945/2"},
+                    {"href": "https://hdl.handle.net/10945/3"},
+                ],
+            }
+        ]
+    }
+    archive.routes[LINKSET.format(item=item(2))] = Route(
+        200, json.dumps(two_handles).encode(), (("Content-Type", "application/json"),)
+    )
+    _ = run(archive, tmp_path, limit=2)
+    catalog = read_catalog(tmp_path)
+    rows = {row.item_id: row for row in catalog.rows}
+    evidence = retained_handle(tmp_path, rows[item(1)], catalog.sha256)
+    assert evidence is not None
+    assert evidence.handle_url == "https://hdl.handle.net/10945/1"
+    assert evidence.provenance == "retained-exact-publication-signposting"
+    assert evidence.publication_url == rows[item(1)].landing_url
+    assert retained_handle(tmp_path, rows[item(2)], catalog.sha256) is None
+    assert retained_handle(tmp_path, rows[item(3)], catalog.sha256) is None
+    assert retained_handle(tmp_path, rows[item(1)], "0" * 64) is None
