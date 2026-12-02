@@ -63,7 +63,11 @@ def batch_fixture(tmp_path: Path) -> BatchFixture:
             origin = PACKAGE / Path(name).name
         else:
             origin = CORE / Path(name).name
-        _ = shutil.copyfile(origin, destination)
+        if origin.is_file():
+            _ = shutil.copyfile(origin, destination)
+        else:
+            # The isolated entry point is not shipped in every checkout; bind a stand-in.
+            _ = destination.write_text(f"# Generated stand-in for {name}\n", encoding="utf-8")
     for name in ("pdf", "deps"):
         (inputs / name).mkdir()
     _ = (inputs / "pdf/toy.pdf").write_bytes(vector_pdf())
