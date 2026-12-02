@@ -68,7 +68,9 @@ def ocr_result(page: ArticlePage, lines: tuple[bytes, ...], **changes: object) -
 
 def write_index(root: Path, results: tuple[PageResult | None, ...]) -> tuple[str, str]:
     body = ",".join(
-        '{"accepted": null}' if row is None else '{"accepted": {"result": ' + row.model_dump_json() + "}}"
+        '{"accepted": null}'
+        if row is None
+        else '{"accepted": {"result": ' + row.model_dump_json() + "}}"
         for row in results
     )
     raw = ('{"pages": [' + body + "]}").encode()

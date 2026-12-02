@@ -21,6 +21,7 @@ from crosstalk.locator_storage import (
     read_metadata,
 )
 from crosstalk.models import AcquisitionError, load_manifest
+from crosstalk.native_layers.handle_source import retained_handle
 from crosstalk.signposting_import import import_signposting_snapshot
 from crosstalk.signposting_parse import content_url
 from crosstalk.signposting_records import SignpostingSnapshot
@@ -68,9 +69,7 @@ def published(index: int) -> str:
     return f"https://calhoun.nps.edu/bitstreams/{UUID(int=100 + index)}/download"
 
 
-def run(
-    archive: LoopbackArchive, root: Path, limit: int = 10
-) -> tuple[object, LocatorReader]:
+def run(archive: LoopbackArchive, root: Path, limit: int = 10) -> tuple[object, LocatorReader]:
     def loopback(request: httpx2.Request) -> None:
         request.url = httpx2.URL(archive.origin + request.url.raw_path.decode("ascii"))
 
@@ -202,7 +201,7 @@ def test_storage_refuses_mismatched_immutable_bytes(tmp_path: Path) -> None:
         _ = read_metadata(tmp_path / "a.json", 1)
     link = tmp_path / "link"
     link.symlink_to(tmp_path / "a.json")
-    with pytest.raises(OSError, match="symbolic|Too many|loop"):
+    with pytest.raises(OSError, match=r"symbolic|Too many|loop"):
         _ = read_metadata(link)
 
 
@@ -254,8 +253,6 @@ def test_supported_bitstream_routes_normalize() -> None:
 def test_retained_handle_requires_a_resolved_event_and_exact_cite_as(
     archive: LoopbackArchive, tmp_path: Path
 ) -> None:
-    from crosstalk.native_layers.handle_source import retained_handle
-
     _ = catalog_at(tmp_path, 3)
     archive.routes["/robots.txt"] = Route(404, b"")
     archive.routes[LINKSET.format(item=item(1))] = Route(

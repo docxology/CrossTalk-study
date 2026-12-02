@@ -7,10 +7,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from crosstalk.ocr_engine import geometry_status, partition_blocks, recognize
-from crosstalk.ocr_records import Block, EngineBinding, OcrError, PageBinding, Settings, Task
+from crosstalk.ocr_records import (
+    Block,
+    BoundFile,
+    EngineBinding,
+    OcrError,
+    PageBinding,
+    Settings,
+    Task,
+)
 from crosstalk.ocr_source import PreparedPage
-
-from ..pdf_fixtures import vector_pdf
+from tests.pdf_fixtures import vector_pdf
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,8 +35,6 @@ ENGINE = EngineBinding(
 
 
 def prepared(pdf: bytes, page_index: int = 0) -> PreparedPage:
-    from crosstalk.ocr_records import BoundFile
-
     file = BoundFile(path="pdf/toy.pdf", sha256="a" * 64, size=len(pdf))
     native = BoundFile(path="native/toy.jsonl", sha256="b" * 64, size=1)
     task = Task(
@@ -93,7 +98,7 @@ def test_oversized_raster_is_refused_before_any_recognition(tmp_path: Path) -> N
 
 
 def test_missing_model_is_a_hard_failure_never_text(tmp_path: Path) -> None:
-    with pytest.raises(Exception, match="Tesseract"):  # noqa: B017, PT011 - native library error
+    with pytest.raises(Exception, match="Tesseract"):
         _ = recognize(
             prepared(vector_pdf()), ENGINE, Settings(), tmp_path / "model/eng.traineddata"
         )

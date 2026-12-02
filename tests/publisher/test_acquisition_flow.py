@@ -17,6 +17,7 @@ from crosstalk.models import AcquisitionError
 from crosstalk.publisher_cli import publisher_app
 from crosstalk.publisher_download import (
     _bounded_pending,
+    _observations,
     _selected_work,
     acquire_publisher_with_client,
     download_publisher,
@@ -27,6 +28,7 @@ from crosstalk.publisher_index import (
     publisher_pdf_paths,
     write_publisher_coverage,
 )
+from crosstalk.publisher_inventory import read_publisher_inventory
 from tests.publisher.fixtures import prepared, publisher_client, text_pdf
 from tests.publisher.test_reader import UnpacedReader
 from tests.test_acquire_http import Route
@@ -77,7 +79,9 @@ def test_run_reuse_coverage_extraction_and_cli(archive: LoopbackArchive, tmp_pat
     indexed = runner.invoke(publisher_app, ["index", "--root", str(tmp_path)])
     assert indexed.exit_code == 0
     assert json.loads(indexed.stdout)["verified_local_pdfs"] == 1
-    extracted = runner.invoke(publisher_app, ["extract", "--root", str(tmp_path), "--max-pages", "3"])
+    extracted = runner.invoke(
+        publisher_app, ["extract", "--root", str(tmp_path), "--max-pages", "3"]
+    )
     assert extracted.exit_code == 0
 
 
@@ -97,8 +101,12 @@ def test_unknown_local_pdf_blocks_extraction(archive: LoopbackArchive, tmp_path:
 
 def test_failure_streak_and_retry_cap(archive: LoopbackArchive, tmp_path: Path) -> None:
     extra = [
-        {"card_key": f"extra-{n}", "title": f"Extra {n}", "access": "public-pdf",
-         "pdf_url": f"https://afscsoftware.dso.mil/crossTalkIssues/extra-{n}.pdf"}
+        {
+            "card_key": f"extra-{n}",
+            "title": f"Extra {n}",
+            "access": "public-pdf",
+            "pdf_url": f"https://afscsoftware.dso.mil/crossTalkIssues/extra-{n}.pdf",
+        }
         for n in range(3)
     ]
     inventory = prepared(tmp_path, extra=extra)
@@ -114,7 +122,9 @@ def test_failure_streak_and_retry_cap(archive: LoopbackArchive, tmp_path: Path) 
     events = publisher_events(inventory.root)
     assert failed_attempts(events) == 2
     # The per-source retry cap withholds sources that already failed enough times.
-    refreshed = AcquisitionLedger(inventory.root, inventory.proof.sources_sha256, uuid4().hex, events)
+    refreshed = AcquisitionLedger(
+        inventory.root, inventory.proof.sources_sha256, uuid4().hex, events
+    )
     selected, capped = _bounded_pending(pending, refreshed, inventory.root / "data/raw/pdf", 1)
     assert len(capped) == 2
     assert len(selected) == len(pending) - 2
@@ -162,9 +172,6 @@ def test_acquire_refuses_changed_inventory_and_redirecting_client(
 
 def refusals(root: Path, inventory_root: Path) -> list[str]:
     """Run the local observation pass and return the retained refusal reasons."""
-    from crosstalk.publisher_download import _observations
-    from crosstalk.publisher_inventory import read_publisher_inventory
-
     inventory = read_publisher_inventory(inventory_root)
     ledger = AcquisitionLedger(inventory.root, inventory.proof.sources_sha256, uuid4().hex, ())
     observed, pending, capped = _observations(inventory, ledger, 3)

@@ -51,7 +51,9 @@ def ledger_row(page: int, family: str, status: str) -> dict[str, str]:
     }
 
 
-def measurement(ledger: dict[str, str], dark: float, *, errors: int = 0, **extra: str) -> dict[str, str]:
+def measurement(
+    ledger: dict[str, str], dark: float, *, errors: int = 0, **extra: str
+) -> dict[str, str]:
     row = {
         "pdf_sha256": ledger["pdf_sha256"],
         "page_index_zero_based": ledger["page_index_zero_based"],

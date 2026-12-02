@@ -55,7 +55,7 @@ def test_publisher_pdf_admits_exact_locator() -> None:
         ("filename-label", PDF_ONE, True),
     ],
 )
-def test_date_claim_requires_matching_evidence(origin: str, url: str, ok: bool) -> None:
+def test_date_claim_requires_matching_evidence(origin: str, url: str, *, ok: bool) -> None:
     arguments = {"origin": origin, "value": "label", "evidence_url": url}
     if ok:
         assert PublisherDateClaim.model_validate(arguments).origin == origin
@@ -101,7 +101,7 @@ def test_bounded_publisher_configuration_is_admitted() -> None:
     ("code", "expected"),
     [(errno.ENOSPC, True), (errno.EIO, True), (errno.EROFS, True), (errno.ENOENT, False)],
 )
-def test_storage_failures_are_environmental(code: int, expected: bool) -> None:
+def test_storage_failures_are_environmental(code: int, *, expected: bool) -> None:
     assert storage_unavailable(OSError(code, "x")) is expected
 
 
