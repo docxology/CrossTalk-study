@@ -21,4 +21,12 @@ Each example assumes the package is installed in the active checkout and `resear
 
 Keep the PDF checksum, physical page index and admitted text layer together when interpreting results. Physical page coverage, exact article counts for attested issue scopes and complete appraisals of distinct works have different denominators. Review the [study methods](../manuscript/02_methods.md) and [source and evidence units](../manuscript/90_appendix_inventory.md) before comparing coverage.
 
+## Compare derived measurements
+
+For a comparison between `statistics` runs, record each reviewed inventory's
+SHA-256, its `validate` issue count, the selected period, and the issue or page
+table used for the reported value. Describe differences in coverage alongside
+the numerical results. The [edition kit](../reproduction/manuscript.md) supplies
+the retained aggregate values for a manuscript rebuild.
+
 [Documentation index](../README.md)

@@ -15,19 +15,52 @@ uv run --locked python scripts/z_generate_manuscript_variables.py --release
 
 cd ../CrossTalk-template
 uv sync --locked --no-dev --python 3.14
-mkdir -p projects/working
-ln -s "$study" projects/working/CrossTalk-study
+project=working/CrossTalk-study
+mkdir -p "projects/$(dirname "$project")"
+ln -s "$study" "projects/$project"
 export TEMPLATE_SKIP_LINK_SYNC=1
 export SOURCE_DATE_EPOCH=1794873600
 uv run --no-sync python scripts/pipeline/stage_03_render.py \
-  --project working/CrossTalk-study --skip-manuscript-hydration
+  --project "$project" --skip-manuscript-hydration
 uv run --no-sync python scripts/pipeline/stage_04_validate.py \
-  --project working/CrossTalk-study
+  --project "$project"
 ```
 
 The hydration step checks the build kit and manifest hashes, then extracts the exact manifest-listed data and figures into `output/`. It writes resolved sections and configuration to `output/manuscript/`. The bundle carries study-authored figures and coarse aggregate page maps. The render consumes these inputs without acquiring journal scans.
 
 Open `output/pdf/CrossTalk-study_combined.pdf` in the study checkout. Check the cover, four graphical abstracts, methods, results, discussion, ten body figures, appendix and resolved bibliography. Stage 04 writes validation and provenance reports in `output/reports/`. Hydration writes a separate receipt under `output/reports/template-projection/`.
+
+## Verify the current output
+
+From the Template checkout, keep `project` set to the key used in both stages.
+The following check compares the current outputs to the recorded provenance and
+prints the local PDF checksum after validation succeeds.
+
+```sh
+uv run --no-sync python - "$project" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+from infrastructure.validation.publication.rendered_provenance import (
+    validate_current_rendered_provenance,
+)
+
+root = Path.cwd()
+project = sys.argv[1]
+validation = validate_current_rendered_provenance(root, project)
+print(validation)
+if not validation.valid:
+    raise SystemExit(1)
+
+pdf = root / "projects" / project / "output/pdf/CrossTalk-study_combined.pdf"
+print(f"{sha256(pdf.read_bytes()).hexdigest()}  {pdf}")
+PY
+```
+
+Record that checksum with the study commit, the hydration receipt, and the
+Stage 04 reports. The archived checksum identifies the PDF distributed with the
+published edition.
 
 The [claim ledger](../manuscript/claim_ledger.yaml) records the source for selected reported figures. It links archived historical observations to their positions in the published 0.1.0 study and display statistics to their retained data or figures. The PDF archived on Zenodo has SHA-256 `286a6b3a13d333145cc78148886182d850f1112b1771df85ef985b902ed0bcef`. [Published PDF](https://zenodo.org/records/24297224/files/CrossTalk-on-the-Page-v0.1.0.pdf#page=10)
 
