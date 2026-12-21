@@ -14,7 +14,7 @@ git -C ../CrossTalk-template checkout --detach a3b72e74b11c6f6a9ab7e734715bdc92e
 uv run --locked python scripts/z_generate_manuscript_variables.py --release
 
 cd ../CrossTalk-template
-uv sync --locked --no-dev --python 3.14
+uv sync --locked --no-dev --extra rendering --python 3.14
 project=working/CrossTalk-study
 mkdir -p "projects/$(dirname "$project")"
 ln -s "$study" "projects/$project"
@@ -25,6 +25,9 @@ uv run --no-sync python scripts/pipeline/stage_03_render.py \
 uv run --no-sync python scripts/pipeline/stage_04_validate.py \
   --project "$project"
 ```
+
+Template's locked `rendering` extra installs `pdfplumber`, which the PDF
+page-bounds check uses to measure text glyphs, including retained figure labels.
 
 The hydration step checks the build kit and manifest hashes, then extracts the exact manifest-listed data and figures into `output/`. It writes resolved sections and configuration to `output/manuscript/`. The bundle carries study-authored figures and coarse aggregate page maps. The render consumes these inputs without acquiring journal scans.
 
