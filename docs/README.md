@@ -6,6 +6,7 @@ CrossTalk studies the language, evidence and visual design of the defense softwa
 | --- | --- |
 | Install and verify the tooling | [Getting started](guides/getting-started.md) |
 | Acquire, extract, search or measure a corpus | [Corpus workflow](guides/corpus.md) |
+| Integrate local document tooling | [Local API reference](api/README.md) |
 | Build the study PDF from its published inputs | [Manuscript reproduction](reproduction/manuscript.md) |
 | Inspect the study, its methods and sources | [Manuscript](manuscript/README.md) and [input manifest](reproduction/template-render-inputs-v0.1.0.csv) |
 | Cite or reuse material | [Citation](../CITATION.cff) and [license scope](license-scope.md) |
