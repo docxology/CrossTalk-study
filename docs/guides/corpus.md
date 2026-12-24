@@ -21,6 +21,32 @@ Each example assumes the package is installed in the active checkout and `resear
 
 Keep the PDF checksum, physical page index and admitted text layer together when interpreting results. Physical page coverage, exact article counts for attested issue scopes and complete appraisals of distinct works have different denominators. Review the [study methods](../manuscript/02_methods.md) and [source and evidence units](../manuscript/90_appendix_inventory.md) before comparing coverage.
 
+## Run isolated OCR or appearance batches
+
+The OCR and page-appearance producers run against a closed, isolated source
+snapshot rather than a host checkout. Copy every path declared by
+`crosstalk.ocr_source.SOURCE_FILES` or
+`crosstalk.appearance_context.SOURCE_FILES` into a source root, then place the
+reviewed `batch.json`, selected PDFs, native pages, model and dependencies in a
+separate inputs root. Each batch declares the runtime SHA-256 supplied by its
+supervisor.
+
+```sh
+python SOURCE/scripts/ocr_compute.py \
+  --source SOURCE --inputs INPUTS --outputs OUTPUTS --runtime-sha256 RUNTIME_SHA256
+
+python SOURCE/scripts/page_appearance_compute.py \
+  --source SOURCE --inputs INPUTS --outputs OUTPUTS --runtime-sha256 RUNTIME_SHA256
+```
+
+The entry points place the snapshot's `src` directory ahead of the host
+environment and run the declared producer closure. OCR reads a `BatchSpec`
+with a model at `model/eng.traineddata`; page appearance reads an
+`AppearanceBatchSpec`. They publish `ocr-batch.json` or
+`appearance-batch.json` and the selected per-page derivatives under the
+outputs root. The supervisor remains responsible for isolation and for sealing
+prior outputs; see the [local API reference](../api/README.md).
+
 ## Compare derived measurements
 
 For a comparison between `statistics` runs, record each reviewed inventory's

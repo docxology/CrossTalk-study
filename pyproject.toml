@@ -66,7 +66,7 @@ ignore = ["COM812", "D203", "D213", "ISC001", "ISC003", "CPY001", "TD002", "TD00
 "tests/ocr/test_ocr_geometry.py" = ["B009"]
 # The isolated entry point explicitly installs its selected read-only import roots.
 "scripts/ocr_compute.py" = ["INP001", "E402", "T201"]
-"scripts/page_appearance_compute.py" = ["INP001", "T201"]
+"scripts/page_appearance_compute.py" = ["INP001", "E402", "T201"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
