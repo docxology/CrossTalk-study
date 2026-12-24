@@ -71,4 +71,14 @@ For independently reviewed study inputs, put the declared data and figures in th
 
 The 0.1.0 [build kit](../../publication/CrossTalk-v0.1.0-preprint-build-inputs.zip) and [versioned source snapshot](https://github.com/docxology/CrossTalk-study/tree/v0.1.0) record the inputs for the published PDF. The [Zenodo version record](https://doi.org/10.5281/zenodo.24297224) supplies that edition and its associated data.
 
+## Archived build-kit instructions
+
+The `BUILD.md` bundled inside the 0.1.0 build kit is a historical record of the
+original preprint build and is superseded by this guide. It pins an earlier
+Template revision (`f89cd527c7c688b9d67a995d584e026b2b5ccaab`), omits the
+`rendering` extra, uses project key `working/Preprint`, and expects the combined
+PDF at `output/pdf/Preprint_combined.pdf`. For the maintained reproduction, use
+the Template commit, install command, project key `working/CrossTalk-study`, and
+`output/pdf/CrossTalk-study_combined.pdf` path given above.
+
 [Documentation index](../README.md)
