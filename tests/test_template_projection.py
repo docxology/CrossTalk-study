@@ -26,11 +26,23 @@ from crosstalk.template_records import (
     ProjectionRequest,
     ScalarKind,
 )
+from scripts.z_generate_manuscript_variables import (
+    RELEASE_KIT,
+    RELEASE_KIT_SHA,
+    RELEASE_MANIFEST,
+    RELEASE_MANIFEST_SHA,
+    ROOT,
+)
 
 from .template_fixtures import csv_bytes, project
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+
+def test_release_pins_match_published_artifacts() -> None:
+    assert sha256((ROOT / RELEASE_KIT).read_bytes()) == RELEASE_KIT_SHA
+    assert sha256((ROOT / RELEASE_MANIFEST).read_bytes()) == RELEASE_MANIFEST_SHA
 
 
 def test_projection_hydrates_publishes_and_replays(tmp_path: Path) -> None:
