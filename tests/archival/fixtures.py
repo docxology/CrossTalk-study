@@ -63,7 +63,7 @@ def reader_for(
         yield ArchivalHttp(
             client,
             observed.append,
-            state_root=state_root or Path(temporary),
+            state_root=state_root or Path(temporary).resolve(),
             max_seconds=max_seconds,
         )
 

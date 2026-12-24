@@ -73,11 +73,9 @@ def fixture(tmp_path: Path, ocr_model_bytes: bytes) -> Fixture:
     for name in SOURCE_FILES:
         target = source / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        if (PROPOSAL / name).is_file():
-            _ = shutil.copyfile(PROPOSAL / name, target)
-        else:
-            # The isolated entry point is not shipped in every checkout; bind a stand-in.
-            _ = target.write_text(f"# Generated stand-in for {name}\n", encoding="utf-8")
+        if not (PROPOSAL / name).is_file():
+            raise FileNotFoundError(f"Required OCR producer source is missing: {name}")
+        _ = shutil.copyfile(PROPOSAL / name, target)
     for name in ("model", "deps", "pdf", "native"):
         (inputs / name).mkdir()
     _ = (inputs / "model/eng.traineddata").write_bytes(ocr_model_bytes)
