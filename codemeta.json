@@ -1,0 +1,18 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "CrossTalk-study",
+  "description": "Open source research tools for studying language, evidence and visual design in CrossTalk, the defense software engineering journal.",
+  "version": "0.5.0",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/docxology/CrossTalk-study",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman"
+    }
+  ],
+  "dateCreated": "2026-12-26",
+  "dateModified": "2026-12-26"
+}

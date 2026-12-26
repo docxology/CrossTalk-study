@@ -38,3 +38,6 @@ llm:
   translations: {enabled: false}
 testing:
   max_test_failures: 0
+
+files:
+  - standard_compliance_summary.md
