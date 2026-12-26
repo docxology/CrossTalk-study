@@ -23,3 +23,6 @@ Run the offline test suite (ruff, basedpyright, and pytest with coverage) with:
 uv sync --locked
 uv run --locked pytest -q --cov
 ```
+
+
+See [CHANGELOG.md](CHANGELOG.md) for study-edition and package release history.

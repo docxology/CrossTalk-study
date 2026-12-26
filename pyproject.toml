@@ -8,6 +8,8 @@ name = "crosstalk-research"
 version = "0.5.0"
 description = "Provenance-aware longitudinal linguistic and visual research on CrossTalk"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSES/*"]
 requires-python = ">=3.13"
 dependencies = [
   "httpx2[http2,brotli,zstd]>=2.0",
