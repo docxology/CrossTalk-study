@@ -14,3 +14,12 @@ Read the [preprint and companion data on Zenodo](https://doi.org/10.5281/zenodo.
 - [Manuscript source](docs/manuscript/README.md) contains the maintained study and bibliography.
 - [Manuscript reproduction](docs/reproduction/manuscript.md) describes the verified PDF build from bundled inputs.
 - [License scope](docs/license-scope.md) covers the software, manuscript, data and third-party materials.
+
+## Testing
+
+Run the offline test suite (ruff, basedpyright, and pytest with coverage) with:
+
+```bash
+uv sync --locked
+uv run --locked pytest -q --cov
+```
