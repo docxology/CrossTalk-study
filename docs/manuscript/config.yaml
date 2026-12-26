@@ -1,3 +1,5 @@
+manuscript_dir: docs/manuscript
+
 paper:
   title: "CrossTalk on the Page"
   subtitle: "How defense software engineering was written and illustrated"
@@ -12,6 +14,8 @@ authors:
     orcid: "0000-0001-6232-9096"
 publication:
   release_status: "published"
+  github_repository: "docxology/CrossTalk-study"
+  repository_url: "https://github.com/docxology/CrossTalk-study"
   intended_version: "{{STUDY_EDITION}}"
   doi: "{{ZENODO_VERSION_DOI}}"
   doi_status: "Published on Zenodo"
@@ -21,6 +25,7 @@ publication:
     enabled: false
 keywords: [CrossTalk, software engineering, literature review, corpus linguistics, visual analysis]
 metadata:
+  license: "Apache-2.0"
   language: en
   documentclass: article
   fontsize: 11pt
