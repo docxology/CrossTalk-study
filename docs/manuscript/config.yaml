@@ -45,4 +45,11 @@ testing:
   max_test_failures: 0
 
 files:
-  - standard_compliance_summary.md
+  - 00_abstract.md
+  - 01_introduction.md
+  - 02_methods.md
+  - 03_results.md
+  - 04_discussion.md
+  - 80_evidence_figures.md
+  - 90_appendix_inventory.md
+  - 99_references.md

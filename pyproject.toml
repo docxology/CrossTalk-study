@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "crosstalk-research"
-version = "0.5.0"
+version = "2026.12.30"
 description = "Provenance-aware longitudinal linguistic and visual research on CrossTalk"
 readme = "README.md"
 license = "Apache-2.0"
@@ -22,6 +22,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.14", "basedpyright>=1.31"]
+
+[project.urls]
+Repository = "https://github.com/docxology/CrossTalk-study"
 
 [project.scripts]
 crosstalk = "crosstalk.cli:app"

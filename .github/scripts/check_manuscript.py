@@ -1,7 +1,7 @@
 # ruff: noqa: INP001
 """Validate docs/manuscript sources for the docxology public-repository standard.
 
-Checks `docs/manuscript/config.yaml`, every listed section, `references.bib`,
+After --release hydration, checks the source bindings, resolved sections, bibliography,
 unresolved placeholders, and source SHA-256 digests. When
 `output/manuscript/render_manifest.json` exists, verifies its recorded hashes.
 Uses only the Python standard library so it can run in any repository CI.
@@ -174,9 +174,58 @@ def load_config(path: Path) -> dict[str, object]:
     return data
 
 
+SECTION = re.compile(r"(?:[0-9]{2}|S[0-9]{2})[_-].+\.md")
+
+
+def checked_paths(root: Path, records: list[dict[str, str]]) -> dict[str, str]:
+    """Verify the projection's recorded file bindings within this checkout."""
+    paths: dict[str, str] = {}
+    for record in records:
+        name = record["path"]
+        path = root / name
+        if not name or Path(name).is_absolute() or path != path.resolve():
+            raise ValueError(f"nonlocal projection path: {name}")
+        if name in paths or not path.is_file() or sha256(path) != record["sha256"]:
+            raise ValueError(f"missing, stale or repeated projection path: {name}")
+        paths[name] = record["sha256"]
+    return paths
+
+
+def verify_projection(root: Path) -> None:
+    """Bind the ordered v0.1.0 chapters to a fresh release projection."""
+    receipts = list((root / "output/reports/template-projection").glob("*.json"))
+    if len(receipts) != 1:
+        raise ValueError("expected one release projection receipt in a clean checkout")
+    receipt = json.loads(receipts[0].read_text(encoding="utf-8"))
+    manifest = sha256(root / "docs/reproduction/template-render-inputs-v0.1.0.csv")
+    if manifest != receipt["manifest_sha256"]:
+        raise ValueError("edition manifest differs from the projected inputs")
+    inputs = checked_paths(root, receipt["inputs"])
+    outputs = checked_paths(root, receipt["outputs"])
+    framed = "".join(f"{key}\0{inputs[key]}\n" for key in sorted(inputs))
+    digest = hashlib.sha256(f"{manifest}\n{framed}".encode()).hexdigest()
+    if digest != receipt["projection_sha256"]:
+        raise ValueError("projection digest differs from the recorded inputs")
+    source = root / "docs/manuscript"
+    resolved = root / "output/manuscript"
+    names = sorted(p.name for p in source.iterdir() if SECTION.fullmatch(p.name))
+    if len(names) != 8 or load_config(source / "config.yaml").get("files") != names:
+        raise ValueError("list the eight study sections in source order")
+    if load_config(resolved / "config.yaml").get("files") != names:
+        raise ValueError("resolved chapters differ from the source order")
+    for name in [*names, "config.yaml", "preamble.md", "references.bib"]:
+        if f"docs/manuscript/{name}" not in inputs or f"output/manuscript/{name}" not in outputs:
+            raise ValueError(f"unbound manuscript file: {name}")
+    for name in ("config.yaml", "preamble.md", "_crosstalk_frontmatter.inc"):
+        if f"output/manuscript/{name}" not in outputs or PLACEHOLDER.search(
+            (resolved / name).read_text(encoding="utf-8")
+        ):
+            raise ValueError(f"unbound or unresolved manuscript file: {name}")
+
+
 def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:  # noqa: C901, PLR0912, PLR0915
     """Validate manuscript sources and return failures, names, and hashes."""
-    base = root / "docs" / "manuscript"
+    base = root / "output" / "manuscript"
     failures: list[str] = []
 
     def check(name: str, detail: str, *, ok: bool) -> None:
@@ -264,7 +313,7 @@ def validate_sources(root: Path) -> tuple[list[str], list[str], dict[str, str]]:
         hashes[name] = sha256(candidate)
     check(
         "manuscript.files.inside",
-        ", ".join(escaping) or "all sections stay inside docs/manuscript/",
+        ", ".join(escaping) or "all sections stay inside output/manuscript/",
         ok=not escaping,
     )
     check(
@@ -352,6 +401,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=default_root)
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    try:
+        verify_projection(root)
+    except (OSError, ValueError, TypeError, KeyError, YAML_ERROR) as error:
+        emit(f"[FAIL] manuscript.projection: {error}", error=True)
+        return 1
+    emit("[PASS] manuscript.projection: current inputs and outputs verified")
     failures, names, _ = validate_sources(root)
     if (root / "docs" / "manuscript").is_dir():
         failures.extend(validate_render_manifest(root))
