@@ -4,6 +4,6 @@ CrossTalk adapts the Template code-project exemplar. CrossTalk changed the inher
 
 CrossTalk's original software, synthetic tests and software documentation are licensed under Apache-2.0. This grant covers the original CrossTalk contributions in the public 0.1.0 source release.
 
-Original study materials in the [manuscript source](manuscript/), the preprint build kit and the companion Zenodo deposit are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Those materials include the original manuscript, authored figures and original compilation of derived measurements. Cite the study using its [version DOI](https://doi.org/10.5281/zenodo.24297224) and [CITATION.cff](../CITATION.cff).
+Original study materials in the [manuscript source](manuscript/), the preprint build kit and the companion Zenodo deposit are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Those materials include the original manuscript, authored figures and original compilation of derived measurements. Cite the study using its [version DOI](https://doi.org/10.5281/zenodo.24297224) and [archived citation](../publication/CrossTalk-v0.1.0-CITATION.cff).
 
 Third-party journal articles, publisher images, archival captures and other source materials retain their own applicable terms and attribution requirements.

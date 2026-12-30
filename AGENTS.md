@@ -16,3 +16,10 @@ manuscript guides.
   in a clean checkout with its own output directory. Preserve the archived
   edition's build kit, manifest, and outputs. Check the
   [license scope](docs/license-scope.md) before reusing figures, data, or excerpts.
+
+## Maintenance
+
+- Never put secrets in tracked files.
+- Do not force-push or move existing tags.
+- Do not bypass failing validation checks. Fix the failure and rerun the checks.
+- Never edit generated artifacts by hand. Regenerate them from their sources.

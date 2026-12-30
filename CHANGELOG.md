@@ -5,6 +5,15 @@ All notable changes to `CrossTalk-study` are documented here. The format follows
 two release lines separately: the **study edition** (archived manuscript and
 companion data) and the **Python package** (`crosstalk-research`).
 
+## [Unreleased]
+
+## [2026.12.30] (planned)
+
+- Track unreleased Python tooling by calendar date. Retain the original study
+  citation and distinguish its edition DOI from the software version.
+- Check all eight manuscript sections against the bundled release inputs and
+  projection receipt. Keep the repository checklist outside the manuscript.
+
 ## Study editions
 
 ### [0.1.0] - 2026-11-17
@@ -16,8 +25,6 @@ companion data) and the **Python package** (`crosstalk-research`).
   longitudinal linguistic and visual analysis.
 
 ## Python package
-
-### [Unreleased]
 
 ### [0.5.0] - 2026-12-26
 

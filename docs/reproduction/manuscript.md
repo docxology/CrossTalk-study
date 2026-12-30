@@ -12,6 +12,7 @@ study="$(pwd -P)"
 git clone https://github.com/docxology/template.git ../CrossTalk-template
 git -C ../CrossTalk-template checkout --detach a3b72e74b11c6f6a9ab7e734715bdc92e58ca962
 uv run --locked python scripts/z_generate_manuscript_variables.py --release
+uv run --locked python .github/scripts/check_manuscript.py
 
 cd ../CrossTalk-template
 uv sync --locked --no-dev --extra rendering --python 3.14
@@ -28,6 +29,11 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py \
 
 Template's locked `rendering` extra installs `pdfplumber`, which the PDF
 page-bounds check uses to measure text glyphs, including retained figure labels.
+
+The source check compares the eight numbered sections in the source and
+resolved configurations and verifies projection digests before rendering.
+The [study citation](../../publication/CrossTalk-v0.1.0-CITATION.cff) and
+edition `0.1.0` stay fixed across changes to the Python tooling.
 
 The hydration step checks the build kit and manifest hashes, then extracts the exact manifest-listed data and figures into `output/`. It writes resolved sections and configuration to `output/manuscript/`. The bundle carries study-authored figures and coarse aggregate page maps. The render consumes these inputs without acquiring journal scans.
 
@@ -67,7 +73,13 @@ published edition.
 
 The [claim ledger](../manuscript/claim_ledger.yaml) records the source for selected reported figures. It links archived historical observations to their positions in the published 0.1.0 study and display statistics to their retained data or figures. The PDF archived on Zenodo has SHA-256 `286a6b3a13d333145cc78148886182d850f1112b1771df85ef985b902ed0bcef`. [Published PDF](https://zenodo.org/records/24297224/files/CrossTalk-on-the-Page-v0.1.0.pdf#page=10)
 
-For independently reviewed study inputs, put the declared data and figures in their manifest paths and set `CROSSTALK_TEMPLATE_MANIFEST` to the manifest's absolute path and `CROSSTALK_TEMPLATE_MANIFEST_SHA256` to its independently verified digest. Run the hydration command without `--release`, then use the same render and validation steps.
+The release source checker is specific to the eight chapters and manifest
+of edition `0.1.0`. Its [signed results](../manuscript/claim_ledger.yaml)
+cite the archived PDF on [page 10](https://zenodo.org/records/24297224/files/CrossTalk-on-the-Page-v0.1.0.pdf#page=10) and
+[page 11](https://zenodo.org/records/24297224/files/CrossTalk-on-the-Page-v0.1.0.pdf#page=11).
+The ledger retains earlier magnitude records separately.
+
+For independently reviewed study inputs, put the declared data and figures in their manifest paths and set `CROSSTALK_TEMPLATE_MANIFEST` to the manifest's absolute path and `CROSSTALK_TEMPLATE_MANIFEST_SHA256` to its independently verified digest. Run the hydration command without `--release`, verify that projection against the reviewed custom manifest, then use the same Template render and validation steps.
 
 The 0.1.0 [build kit](../../publication/CrossTalk-v0.1.0-preprint-build-inputs.zip) and [versioned source snapshot](https://github.com/docxology/CrossTalk-study/tree/v0.1.0) record the inputs for the published PDF. The [Zenodo version record](https://doi.org/10.5281/zenodo.24297224) supplies that edition and its associated data.
 
