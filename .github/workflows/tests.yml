@@ -7,6 +7,8 @@ name: tests
 # so the pytest step below fails when measured coverage falls under that floor.
 on:
   push:
+    branches-ignore: ['codex/**']
+    tags: ['**']
   pull_request:
 
 permissions:
