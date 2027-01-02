@@ -13,7 +13,7 @@ def test_failed_replace_removes_owned_staging_file(tmp_path: Path) -> None:
     prior = destination / "prior.txt"
     prior.write_bytes(b"previous contents")
 
-    with pytest.raises(OSError):
+    with pytest.raises(IsADirectoryError):
         write_csv(destination, ("item",), (("fixture",),))
 
     assert list(tmp_path.iterdir()) == [destination]
